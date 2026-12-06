@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="pl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statystyka piłki ręcznej ZPRP 2026/2027 · Grupa B</title>
+<style>
+body{margin:0;background:#eef2f7;color:#111827;font:16px Arial}
+header{background:#111827;color:white;padding:12px;position:sticky;top:0;z-index:10}
+.score{display:flex;gap:8px;text-align:center}
+.score div{flex:1;background:#263244;padding:8px;border-radius:8px}
+.score input{width:95%;background:transparent;color:white;border:0;text-align:center;font-weight:bold;font-size:16px}
+.big{font-size:32px;font-weight:bold}
+main{max-width:700px;margin:auto;padding:10px}
+.card{background:white;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+select,input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;margin:3px 0}
+button{padding:12px;border:0;border-radius:9px;font-size:14px;font-weight:bold;min-height:46px;cursor:pointer}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.tabs,.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.actions{grid-template-columns:repeat(3,1fr)}
+.actions button{background:#e5e7eb}
+.goal{background:#bbf7d0!important}
+.warn{background:#fde68a!important}
+.danger{background:#fecaca!important}
+.wide{width:100%;margin-top:8px}
+.player{padding:8px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:8px}
+.muted{font-size:12px;color:#64748b}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.kpi div{background:#f1f5f9;padding:8px;border-radius:8px}
+.log{max-height:220px;overflow:auto;font-size:13px}
+.log div{padding:6px;border-bottom:1px solid #eee}
+.modal{display:none;position:fixed;inset:0;background:#0009;overflow:auto;padding:12px;z-index:20}
+.modal.show{display:block}
+.modalbox{background:white;border-radius:12px;padding:12px;max-width:680px;margin:auto}
+.editrow{display:grid;grid-template-columns:60px 1fr 42px;gap:6px;align-items:center;margin-bottom:4px}
+.editrow button{min-height:42px;padding:0;font-size:16px}
+.active{background:#111827;color:white}
+.blue{background:#dbeafe}
+.green{background:#bbf7d0}
+.badge{display:inline-block;background:#3b82f6;color:white;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:bold;margin-bottom:4px}
+.half-header{background:#e2e8f0;font-weight:bold;padding:6px;margin-top:6px;border-radius:6px;text-align:center;}
+
+html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, select, input { touch-action: manipulation; }
+</style>
+</head>
+<body>
+
+<header>
+  <b style="display:block;text-align:center;margin-bottom:8px">🤾 STATYSTYKA MECZU · I LIGA MĘŻCZYZN (GRUPA B)</b>
+  <div class="score">
+    <div><input id="nameA" value="DRUŻYNA A"><div class="big" id="scoreA">0</div></div>
+    <b style="align-self:center;font-size:24px">:</b>
+    <div><input id="nameB" value="DRUŻYNA B"><div class="big" id="scoreB">0</div></div>
+  </div>
+</header>
+
+<main>
+  <!-- WYBÓR KOLEJKI I MECZU -->
+  <div class="card" style="background:#f8fafc;border:1px solid #e2e8f0;">
+    <span class="badge">SEZON 2026/2027 · GRUPA B</span>
+    <b>Wybór Kolejki i Spotkania (ZPRP)</b>
+    <div class="row" style="margin-top:6px;">
+      <div>
+        <label class="muted">Kolejka</label>
+        <select id="roundSelect" onchange="onRoundChange()"><option value="1">Kolejka 1 (12-13.09.2026)</option><option value="2">Kolejka 2 (19-20.09.2026)</option><option value="3">Kolejka 3 (26-27.09.2026)</option><option value="4">Kolejka 4 (03-04.10.2026)</option><option value="5">Kolejka 5 (10-11.10.2026)</option><option value="6">Kolejka 6 (17-18.10.2026)</option><option value="7">Kolejka 7 (24-25.10.2026)</option><option value="8">Kolejka 8 (07-08.11.2026)</option><option value="9">Kolejka 9 (14-15.11.2026)</option><option value="10">Kolejka 10 (21-22.11.2026)</option><option value="11">Kolejka 11 (28-29.11.2026)</option><option value="12">Kolejka 12 (05-06.12.2026)</option><option value="13">Kolejka 13 (12-13.12.2026)</option><option value="14">Kolejka 14 (Rewanże)</option><option value="15">Kolejka 15 (Rewanże)</option><option value="16">Kolejka 16 (Rewanże)</option><option value="17">Kolejka 17 (Rewanże)</option><option value="18">Kolejka 18 (Rewanże)</option><option value="19">Kolejka 19 (Rewanże)</option><option value="20">Kolejka 20 (Rewanże)</option><option value="21">Kolejka 21 (Rewanże)</option><option value="22">Kolejka 22 (Rewanże)</option><option value="23">Kolejka 23 (Rewanże)</option><option value="24">Kolejka 24 (Rewanże)</option><option value="25">Kolejka 25 (Rewanże)</option><option value="26">Kolejka 26 (Rewanże)</option></select>
+      </div>
+      <div>
+        <label class="muted">Mecz w kolejce</label>
+        <select id="matchSelect" onchange="onMatchChange()"><option value="0">UKS Spartakus Buk vs MKS Tęcza Folplast Kościan</option><option value="1">Olimp AZS Uniwersytetu Zielonogórskiego vs KPR Wolsztyniak Wolsztyn</option><option value="2">UKS Trójka Nowa Sól vs PGE KPR Gryfino</option><option value="3">SPR BÓR Oborniki Śląskie vs TS Zew Świebodzin</option><option value="4">MKS Real-Astromal Leszno vs ŚKPR Świdnica</option><option value="5">SKF KPR Sparta Oborniki vs UKS Olimp Grodków</option><option value="6">SKS ORLIK Brzeg vs Acana Moto-Jelcz Oława</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- RĘCZNY WYBÓR KLUBÓW I EDYCJA -->
+  <div class="card">
+    <div class="muted">Lub wybierz drużyny ręcznie z listy:</div>
+    <div class="row" style="margin-top:6px;">
+      <div><label class="muted">Gospodarz (Drużyna A)</label><select id="clubA" onchange="changeClubManual('A')"><option value="UKS Olimp Grodków">UKS Olimp Grodków</option><option value="SPR BÓR Oborniki Śląskie">SPR BÓR Oborniki Śląskie</option><option value="TS Zew Świebodzin">TS Zew Świebodzin</option><option value="Olimp AZS Uniwersytetu Zielonogórskiego">Olimp AZS Uniwersytetu Zielonogórskiego</option><option value="MKS Tęcza Folplast Kościan">MKS Tęcza Folplast Kościan</option><option value="Acana Moto-Jelcz Oława">Acana Moto-Jelcz Oława</option><option value="MKS Real-Astromal Leszno">MKS Real-Astromal Leszno</option><option value="ŚKPR Świdnica">ŚKPR Świdnica</option><option value="KPR Wolsztyniak Wolsztyn">KPR Wolsztyniak Wolsztyn</option><option value="SKF KPR Sparta Oborniki">SKF KPR Sparta Oborniki</option><option value="UKS Trójka Nowa Sól">UKS Trójka Nowa Sól</option><option value="UKS Spartakus Buk">UKS Spartakus Buk</option><option value="SKS ORLIK Brzeg">SKS ORLIK Brzeg</option><option value="PGE KPR Gryfino">PGE KPR Gryfino</option></select></div>
+      <div><label class="muted">Gość (Drużyna B)</label><select id="clubB" onchange="changeClubManual('B')"><option value="UKS Olimp Grodków">UKS Olimp Grodków</option><option value="SPR BÓR Oborniki Śląskie">SPR BÓR Oborniki Śląskie</option><option value="TS Zew Świebodzin">TS Zew Świebodzin</option><option value="Olimp AZS Uniwersytetu Zielonogórskiego">Olimp AZS Uniwersytetu Zielonogórskiego</option><option value="MKS Tęcza Folplast Kościan">MKS Tęcza Folplast Kościan</option><option value="Acana Moto-Jelcz Oława">Acana Moto-Jelcz Oława</option><option value="MKS Real-Astromal Leszno">MKS Real-Astromal Leszno</option><option value="ŚKPR Świdnica">ŚKPR Świdnica</option><option value="KPR Wolsztyniak Wolsztyn">KPR Wolsztyniak Wolsztyn</option><option value="SKF KPR Sparta Oborniki">SKF KPR Sparta Oborniki</option><option value="UKS Trójka Nowa Sól">UKS Trójka Nowa Sól</option><option value="UKS Spartakus Buk">UKS Spartakus Buk</option><option value="SKS ORLIK Brzeg">SKS ORLIK Brzeg</option><option value="PGE KPR Gryfino">PGE KPR Gryfino</option></select></div>
+    </div>
+    <button class="wide blue" onclick="openEdit()">✏️ EDYTUJ SKŁADY I NUMERY ZAWODNIKÓW</button>
+  </div>
+
+  <!-- ZAPISYWANIE I PRZENOSZENIE STANU MECZU -->
+  <div class="card" style="background:#f1f5f9;border:1px solid #cbd5e1;">
+    <b>💾 Zarządzanie stanem i nadpisywaniem zapisu meczu</b>
+    <div class="row" style="margin-top:8px;">
+      <button class="blue" onclick="saveMatchLocal()">Zapisz w przeglądarce (Nadpisz)</button>
+      <button class="blue" onclick="loadMatchLocal()">Wczytaj zapis</button>
+    </div>
+    <div class="row" style="margin-top:6px;">
+      <button style="background:#0f172a;color:white;" onclick="exportMatchJSON()">📥 Eksportuj plik JSON</button>
+      <button style="background:#0f172a;color:white;" onclick="$('importFile').click()">📤 Importuj i nadpisz plik</button>
+      <input type="file" id="importFile" style="display:none" accept=".json" onchange="importMatchJSON(event)">
+    </div>
+  </div>
+
+  <!-- WYBÓR STRONY, POŁOWY I ZAWODNIKA -->
+  <div class="card">
+    <div class="tabs">
+      <button id="tabA" class="active" onclick="setSide('A')">UKS Spartakus Buk</button>
+      <button id="tabB" onclick="setSide('B')">MKS Tęcza Folplast Kościan</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <div>
+        <label class="muted">Zawodnik</label>
+        <select id="player"><option value="1">#1 Królikowski BRAMER</option><option value="11">#11 Lulkiewicz</option><option value="33">#33 Wojtczak</option><option value="14">#14 Przybylski</option><option value="6">#6 Kujawa</option><option value="8">#8 Rybicki</option><option value="5">#5 Jagiełko</option><option value="21">#21 Świątkowski Marcin</option><option value="66">#66 Rataj</option><option value="4">#4 Wolny</option><option value="13">#13 Mierzyński</option><option value="3">#3 Bembas</option><option value="75">#75 Domagalski Bramer</option><option value="20">#20 Nadstazik Kuba</option><option value="10">#10 Nadstazik Michał</option><option value="76">#76 Nowy zawodnik</option></select>
+      </div>
+      <div>
+        <label class="muted">Czas (min : sek)</label>
+        <div style="display:flex;gap:4px;">
+          <button type="button" onclick="adjustTime(-1)" style="padding:10px;background:#e5e7eb;color:#111827;font-size:16px;min-height:auto;" title="Cofnij o 1 minutę">-1m</button>
+          <input id="clock" placeholder="12:35" style="text-align:center;">
+          <button type="button" onclick="adjustTime(1)" style="padding:10px;background:#e5e7eb;color:#111827;font-size:16px;min-height:auto;" title="Dodaj o 1 minutę">+1m</button>
+        </div>
+      </div>
+      <div>
+        <label class="muted">Połowa</label>
+        <select id="halfSelect" onchange="changeHalf()">
+          <option value="I Połowa">I Połowa</option>
+          <option value="II Połowa">II Połowa</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- AKCJE MECZOWE -->
+  <div class="card">
+    <div class="actions">
+      <button class="goal" onclick="act('g')">⚽ GOL</button>
+      <button onclick="act('r')">🎯 RZUT</button>
+      <button onclick="act('s')">🧤 OBRONA</button>
+      <button class="goal" onclick="act('g7')">7 M – GOL</button>
+      <button onclick="act('r7')">7 M – RZUT</button>
+      <button onclick="act('as')">🤝 ASYSTA</button>
+      <button onclick="act('st')">STRATA</button>
+      <button class="warn" onclick="act('two')">2 MIN</button>
+      <button class="warn" onclick="act('y')">🟨 ŻÓŁTA</button>
+      <button class="danger" onclick="act('c')">🟥 CZERWONA</button>
+      <button onclick="timeout()">⏱️ TIME-OUT</button>
+      <button onclick="undo()">↩ COFNIJ</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 id="statsTitle" style="margin-top:0">ZAWODNICY – UKS Spartakus Buk</h3>
+    <div id="stats"><div class="player">
+      <span><b>#1</b> Królikowski BRAMER</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#11</b> Lulkiewicz</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#33</b> Wojtczak</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#14</b> Przybylski</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#6</b> Kujawa</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#8</b> Rybicki</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#5</b> Jagiełko</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#21</b> Świątkowski Marcin</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#66</b> Rataj</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#4</b> Wolny</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#13</b> Mierzyński</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#3</b> Bembas</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#75</b> Domagalski Bramer</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#20</b> Nadstazik Kuba</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#10</b> Nadstazik Michał</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div><div class="player">
+      <span><b>#76</b> Nowy zawodnik</span>
+      <span class="muted">G 0 · R 0 · Skut: <b>0%</b> · O 0 · As 0 · Str 0</span>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Podsumowanie zespołowe</h3>
+    <div class="kpi" id="summary"><div>
+      <b>UKS Spartakus Buk</b><br>
+      Gole: 0 · Rzuty: 0 · <b>Skuteczność: 0%</b><br>
+      Obrony: 0 · Asysty: 0 · Straty: 0<br>
+      2 min: 0 · 🟨 0 · 🟥 0
+    </div><div>
+      <b>MKS Tęcza Folplast Kościan</b><br>
+      Gole: 0 · Rzuty: 0 · <b>Skuteczność: 0%</b><br>
+      Obrony: 0 · Asysty: 0 · Straty: 0<br>
+      2 min: 0 · 🟨 0 · 🟥 0
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Przebieg meczu (Protokół)</h3>
+    <div id="log" class="log"><div class="half-header">I Połowa</div></div>
+  </div>
+
+  <div class="card">
+    <button class="wide green" onclick="share()">📤 UDOSTĘPNIJ WYNIK I RAPORT</button>
+    <button class="wide danger" onclick="resetGame()">NOWY MECZ / RESET</button>
+  </div>
+</main>
+
+<!-- MODAL EDYCJI -->
+<div id="modal" class="modal">
+  <div class="modalbox">
+    <h3 style="margin-top:0">Składy zawodników</h3>
+    <p class="muted">Numery, nazwiska oraz możliwość usuwania zawodników (zmiany zapisują się w czasie rzeczywistym).</p>
+    
+    <h4 id="editTitleA" style="margin-bottom:4px;">UKS Spartakus Buk</h4>
+    <div id="editA"><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="3" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Benbas" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 0)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="75" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Domagalski Bramer" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 1)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="37" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Hille" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 2)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="5" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Jagiełko" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 3)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="9" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Kędziora" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 4)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="1" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Królikowski Bramer" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 5)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="11" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Lulkiewicz" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 6)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="20" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Nadstazik KUBA" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 7)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="10" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Nadstazik MICHAŁ" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 8)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="14" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Przybylski" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 9)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="66" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Rataj" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 10)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="8" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Rybicki" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 11)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="61" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Stężycki" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 12)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="21" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Świątkowski" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 13)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="A">
+      <input class="num-input" type="number" min="1" max="99" value="33" oninput="syncModalSide('A')">
+      <input class="nam-input" value="Wojtczak" placeholder="Nazwisko i imię" oninput="syncModalSide('A')">
+      <button type="button" class="danger" onclick="removePlayer('A', 14)" title="Usuń zawodnika">✕</button>
+    </div></div>
+    <button class="wide blue" onclick="addPlayer('A')">＋ Dodaj zawodnika A</button>
+
+    <h4 id="editTitleB" style="margin-bottom:4px;margin-top:16px;">SPR BÓR Oborniki Śląskie</h4>
+    <div id="editB"><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="4" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Drobik" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 0)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="11" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Grzesiak" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 1)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="2" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Idziak" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 2)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="34" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Janczyk" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 3)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="10" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Kąkolewski" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 4)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="1" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Kuciak" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 5)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="8" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Meissenr" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 6)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="12" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Noskowiak" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 7)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="15" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Nowak" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 8)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="3" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Olejnik" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 9)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="99" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Pieśniak" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 10)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="87" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Przekwas" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 11)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="5" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Spychała" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 12)" title="Usuń zawodnika">✕</button>
+    </div><div class="editrow" data-side="B">
+      <input class="num-input" type="number" min="1" max="99" value="16" oninput="syncModalSide('B')">
+      <input class="nam-input" value="Szała" placeholder="Nazwisko i imię" oninput="syncModalSide('B')">
+      <button type="button" class="danger" onclick="removePlayer('B', 13)" title="Usuń zawodnika">✕</button>
+    </div></div>
+    <button class="wide blue" onclick="addPlayer('B')">＋ Dodaj zawodnika B</button>
+    
+    <br><br>
+    <button class="wide blue" onclick="exportUpdatedHtml()">💾 POBIERZ PLIK HTML Z TYMI ZMIANAMI (Nadpisz)</button>
+    <button class="wide green" style="margin-top:6px;" onclick="closeEdit()">ZAMKNIJ I ODŚWIEŻ</button>
+  </div>
+</div>
+
+<script>
+const clubs = [
+  'UKS Olimp Grodków',
+  'SPR BÓR Oborniki Śląskie',
+  'TS Zew Świebodzin',
+  'Olimp AZS Uniwersytetu Zielonogórskiego',
+  'MKS Tęcza Folplast Kościan',
+  'Acana Moto-Jelcz Oława',
+  'MKS Real-Astromal Leszno',
+  'ŚKPR Świdnica',
+  'KPR Wolsztyniak Wolsztyn',
+  'SKF KPR Sparta Oborniki',
+  'UKS Trójka Nowa Sól',
+  'UKS Spartakus Buk',
+  'SKS ORLIK Brzeg',
+  'PGE KPR Gryfino'
+];
+
+const official = {
+  'UKS Olimp Grodków': ['HILLE Julian','DOMAGALSKI Wojciech','KRÓLIKOWSKI Adam','JAGIEŁKO Jakub','KUJAWA Bartosz','NADSTAZIK Jakub','Rataj','Rybicki','NADSTAZIK Michał','PRZYBYLSKI Hubert','ŚWIĄTKOWSKI Marcin','WOJTCZAK Dawid','Lulkiewicz','Mierzyński','Bembas'],
+  'SPR BÓR Oborniki Śląskie': ['Dobrzański','Janczy','Jarząbek','Klimaszewski','Kurzydło','Młoczyński','Morawski','Pawlisz','Piwnicki','Ramiączek','Rutkowski','Uść','Węgliński','Winkowski','Wróbel'],
+  'TS Zew Świebodzin': ['JASINSKI Kamil','NOGAJ Jakub','CZAJKA Mateusz','NOWICKI Patryk','SZUMSKI Adam','KASPRZAK Michał','KACZMAREK Piotr','URBANIUK Szymon'],
+  'Olimp AZS Uniwersytetu Zielonogórskiego': ['KARCZEWSKI Jan','KOWALSKI Mateusz','MICHALAK Jakub','PAWLISZYN Kacper','LORENC Maciej','ZAWADZKI Piotr','JASINSKI Paweł'],
+  'MKS Tęcza Folplast Kościan': ['Drobik','Grzesiak','Idziak','Janczyk','Kąkolewski','Kuciak','Meissenr','Noskowiak','Nowak','Olejnik','Pieśniak','Przekwas','Spychała','Szała'],
+  'Acana Moto-Jelcz Oława': ['ADAMCZAK Marek','BIAŁAS Kacper','DUDIĆ Filip','GAŁECKI Tomasz','JANKOWSKI Łukasz','KRÓL Piotr','PIOTROWICZ Szymon'],
+  'MKS Real-Astromal Leszno': ['Dragas','Dzierliński','Hałka','Hopcia','Jaszkiewicz','Jaśkowski','Kruk','Kuliński','Łuczak','Matysiak','Pawłowski','Płaczek','Podniżny','Skorupiński','Szocik','Wydmuch'],
+  'ŚKPR Świdnica': ['BOROWSKI Paweł','DĘBOWSKI Kacper','INSYŃSKI Mateusz','KOCJAN Adam','PIĄTKOWSKI Mikołaj','SZEREMETA Wojciech','ZAREMBA Błażej'],
+  'KPR Wolsztyniak Wolsztyn': ['KĘDZIORA Karol','STĘŻYCKI Mikołaj','HILLE Julian','DOMAGALSKI Wojciech','KRÓLIKOWSKI Adam','JAGIEŁKO Jakub','KUJAWA Bartosz','NADSTAZIK Jakub','NADSTAZIK Michał','PRZYBYLSKI Hubert','ŚWIĄTKOWSKI Marcin','WOJTCZAK Dawid'],
+  'SKF KPR Sparta Oborniki': ['CHMIELEWSKI Jan','DĄBROWSKI Mateusz','KLOPSTECK Filip','NADER Jan','RATAJCZAK Paweł','SMOLIŃSKI Kacper'],
+  'UKS Trójka Nowa Sól': ['CHMIELEWSKI Kacper','GRZESIAK Dawid','KOWALIK Mateusz','NOWAKOWSKI Piotr','PAWLAK Szymon','WIŚNIEWSKI Jakub','ZIELIŃSKI Michał'],
+  'UKS Spartakus Buk': ['Benbas','Domagalski Bramer','Hille','Jagiełko','Kędziora','Królikowski Bramer','Lulkiewicz','Nadstazik KUBA','Nadstazik MICHAŁ','Przybylski','Rataj','Rybicki','Stężycki','Świątkowski','Wojtczak'],
+  'SKS ORLIK Brzeg': ['BŁASZCZYK Kamil','CHUDZIK Dawid','DĄBROWSKI Piotr','GÓRSKI Mateusz','KACZMARCZYK Jakub','KOWALCZYK Szymon','KRÓLIKOWSKI Paweł','LISOWSKI Michał','MAJEWSKI Tomasz','NOWAKOWSKI Filip','PAWLAK Kacper','SZYMAŃSKI Łukasz','WOŹNIAK Bartosz','ZALEWSKI Adam'],
+  'PGE KPR Gryfino': ['BLEJSZ Jakub','GRZEGORCZYK Mateusz','Klemens Jan','KUBIK Patryk','MORTA Adam','PROKOP Marek']
+};
+
+// Pełny terminarz ZPRP I Liga Mężczyzn Grupa B - Sezon 2026/2027 (Wszystkie 26 kolejek z uwzględnieniem gospodarzy i rewanżów)
+const round1Matches = [
+  { round: 1, name: "Kolejka 1 (12-13.09.2026)", matches: [
+    ["UKS Olimp Grodków", "ŚKPR Świdnica"],
+    ["UKS Spartakus Buk", "Acana Moto-Jelcz Oława"],
+    ["SKF KPR Sparta Oborniki", "KPR Wolsztyniak Wolsztyn"],
+    ["UKS Trójka Nowa Sól", "Olimp AZS Uniwersytetu Zielonogórskiego"],
+    ["SKS ORLIK Brzeg", "SPR BÓR Oborniki Śląskie"],
+    ["MKS Real-Astromal Leszno", "TS Zew Świebodzin"],
+    ["MKS Tęcza Folplast Kościan", "PGE KPR Gryfino"]
+  ]},
+  { round: 2, name: "Kolejka 2 (19-20.09.2026)", matches: [
+    ["ŚKPR Świdnica", "PGE KPR Gryfino"],
+    ["TS Zew Świebodzin", "MKS Tęcza Folplast Kościan"],
+    ["SPR BÓR Oborniki Śląskie", "MKS Real-Astromal Leszno"],
+    ["Olimp AZS Uniwersytetu Zielonogórskiego", "SKS ORLIK Brzeg"],
+    ["KPR Wolsztyniak Wolsztyn", "UKS Trójka Nowa Sól"],
+    ["Acana Moto-Jelcz Oława", "SKF KPR Sparta Oborniki"],
+    ["UKS Olimp Grodków", "UKS Spartakus Buk"]
+  ]},
+  { round: 3, name: "Kolejka 3 (26-27.09.2026)", matches: [
+    ["UKS Spartakus Buk", "ŚKPR Świdnica"],
+    ["SKF KPR Sparta Oborniki", "UKS Olimp Grodków"],
+    ["UKS Trójka Nowa Sól", "Acana Moto-Jelcz Oława"],
+    ["SKS ORLIK Brzeg", "KPR Wolsztyniak Wolsztyn"],
+    ["MKS Real-Astromal Leszno", "Olimp AZS Uniwersytetu Zielonogórskiego"],
+    ["MKS Tęcza Folplast Kościan", "SPR BÓR Oborniki Śląskie"],
+    ["PGE KPR Gryfino", "TS Zew Świebodzin"]
+  ]},
+  { round: 4, name: "Kolejka 4 (03-04.10.2026)", matches: [
+    ["ŚKPR Świdnica", "TS Zew Świebodzin"],
+    ["SPR BÓR Oborniki Śląskie", "PGE KPR Gryfino"],
+    ["Olimp AZS Uniwersytetu Zielonogórskiego", "MKS Tęcza Folplast Kościan"],
+    ["KPR Wolsztyniak Wolsztyn", "MKS Real-Astromal Leszno"],
+    ["Acana Moto-Jelcz Oława", "SKS ORLIK Brzeg"],
+    ["UKS Olimp Grodków", "UKS Trójka Nowa Sól"],
+    ["UKS Spartakus Buk", "SKF KPR Sparta Oborniki"]
+  ]},
+  { round: 5, name: "Kolejka 5 (10-11.10.2026)", matches: [
+    ["UKS Spartakus Buk", "SKS ORLIK Brzeg"],
+    ["UKS Olimp Grodków", "TS Zew Świebodzin"],
+    ["MKS Real-Astromal Leszno", "SPR BÓR Oborniki Śląskie"],
+    ["SKF KPR Sparta Oborniki", "ŚKPR Świdnica"],
+    ["UKS Trójka Nowa Sól", "MKS Tęcza Folplast Kościan"],
+    ["KPR Wolsztyniak Wolsztyn", "Acana Moto-Jelcz Oława"],
+    ["Olimp AZS Uniwersytetu Zielonogórskiego", "PGE KPR Gryfino"]
+  ]},
+  { round: 6, name: "Kolejka 6 (17-18.10.2026)", matches: [
+    ["ŚKPR Świdnica", "Olimp AZS Uniwersytetu Zielonogórskiego"],
+    ["SPR BÓR Oborniki Śląskie", "KPR Wolsztyniak Wolsztyn"],
+    ["TS Zew Świebodzin", "Acana Moto-Jelcz Oława"],
+    ["MKS Tęcza Folplast Kościan", "UKS Olimp Grodków"],
+    ["PGE KPR Gryfino", "UKS Spartakus Buk"],
+    ["SKS ORLIK Brzeg", "SKF KPR Sparta Oborniki"],
+    ["MKS Real-Astromal Leszno", "UKS Trójka Nowa Sól"]
+  ]},
+  { round: 7, name: "Kolejka 7 (24-25.10.2026)", matches: [
+    ["Acana Moto-Jelcz Oława", "ŚKPR Świdnica"],
+    ["UKS Olimp Grodków", "SPR BÓR Oborniki Śląskie"],
+    ["UKS Spartakus Buk", "TS Zew Świebodzin"],
+    ["SKF KPR Sparta Oborniki", "MKS Tęcza Folplast Kościan"],
+    ["UKS Trójka Nowa Sól", "SKS ORLIK Brzeg"],
+    ["KPR Wolsztyniak Wolsztyn", "PGE KPR Gryfino"],
+    ["Olimp AZS Uniwersytetu Zielonogórskiego", "MKS Real-Astromal Leszno"]
+  ]},
+  { round: 8, name: "Kolejka 8 (07-08.11.2026)", matches: [
+    ["ŚKPR Świdnica", "UKS Trójka Nowa Sól"],
+    ["SKS ORLIK Brzeg", "MKS Real-Astromal Leszno"],
+    ["MKS Tęcza Folplast Kościan", "KPR Wolsztyniak Wolsztyn"],
+    ["PGE KPR Gryfino", "Acana Moto-Jelcz Oława"],
+    ["TS Zew Świebodzin", "SKF KPR Sparta Oborniki"],
+    ["SPR BÓR Oborniki Śląskie", "UKS Spartakus Buk"],
+    ["Olimp AZS Uniwersytetu Zielonogórskiego", "UKS Olimp Grodków"]
+  ]},
+  { round: 9, name: "Kolejka 9 (14-15.11.2026)", matches: [
+    ["MKS Real-Astromal Leszno", "UKS Olimp Grodków"],
+    ["UKS Spartakus Buk", "Olimp AZS Uniwersytetu Zielonogórskiego"],
+    ["SKF KPR Sparta Oborniki", "SPR BÓR Oborniki Śląskie"],
+    ["UKS Trójka Nowa Sól", "TS Zew Świebodzin"],
+    ["SKS ORLIK Brzeg", "PGE KPR Gryfino"],
+    ["Acana Moto-Jelcz Oława", "MKS Tęcza Folplast Kościan"],
+    ["KPR Wolsztyniak Wolsztyn", "ŚKPR Świdnica"]
+  ]},
+  { round: 10, name: "Kolejka 10 (21-22.11.2026)", matches: [
+    ["UKS Spartakus Buk", "MKS Tęcza Folplast Kościan"],
+    ["Olimp AZS Uniwersytetu Zielonogórskiego", "KPR Wolsztyniak Wolsztyn"],
+    ["UKS Trójka Nowa Sól", "PGE KPR Gryfino"],
+    ["SPR BÓR Oborniki Śląskie", "TS Zew Świebodzin"],
+    ["MKS Real-Astromal Leszno", "ŚKPR Świdnica"],
+    ["SKF KPR Sparta Oborniki", "UKS Olimp Grodków"],
+    ["SKS ORLIK Brzeg", "Acana Moto-Jelcz Oława"]
+  ]},
+  { round: 11, name: "Kolejka 11 (28-29.11.2026)", matches: [
+    ["ŚKPR Świdnica", "SKS ORLIK Brzeg"],
+    ["MKS Tęcza Folplast Kościan", "MKS Real-Astromal Leszno"],
+    ["PGE KPR Gryfino", "SPR BÓR Oborniki Śląskie"],
+    ["TS Zew Świebodzin", "Olimp AZS Uniwersytetu Zielonogórskiego"],
+    ["KPR Wolsztyniak Wolsztyn", "UKS Spartakus Buk"],
+    ["Acana Moto-Jelcz Oława", "UKS Olimp Grodków"],
+    ["UKS Trójka Nowa Sól", "SKF KPR Sparta Oborniki"]
+  ]},
+  { round: 12, name: "Kolejka 12 (05-06.12.2026)", matches: [
+    ["UKS Olimp Grodków", "KPR Wolsztyniak Wolsztyn"],
+    ["UKS Spartakus Buk", "UKS Trójka Nowa Sól"],
+    ["SKF KPR Sparta Oborniki", "PGE KPR Gryfino"],
+    ["MKS Real-Astromal Leszno", "Acana Moto-Jelcz Oława"],
+    ["SKS ORLIK Brzeg", "MKS Tęcza Folplast Kościan"],
+    ["Olimp AZS Uniwersytetu Zielonogórskiego", "SPR BÓR Oborniki Śląskie"],
+    ["ŚKPR Świdnica", "TS Zew Świebodzin"]
+  ]},
+  { round: 13, name: "Kolejka 13 (12-13.12.2026)", matches: [
+    ["MKS Tęcza Folplast Kościan", "ŚKPR Świdnica"],
+    ["PGE KPR Gryfino", "MKS Real-Astromal Leszno"],
+    ["TS Zew Świebodzin", "SKS ORLIK Brzeg"],
+    ["SPR BÓR Oborniki Śląskie", "UKS Trójka Nowa Sól"],
+    ["Olimp AZS Uniwersytetu Zielonogórskiego", "SKF KPR Sparta Oborniki"],
+    ["KPR Wolsztyniak Wolsztyn", "UKS Olimp Grodków"],
+    ["Acana Moto-Jelcz Oława", "UKS Spartakus Buk"]
+  ]}
+];
+
+// Automatyczne wygenerowanie Rundy II (Rewanże: kolejki 14-26 z odwróceniem gospodarza i gościa)
+const schedule = [
+  ...round1Matches,
+  ...round1Matches.map((r, idx) => ({
+    round: 14 + idx,
+    name: `Kolejka ${14 + idx} (Rewanże)`,
+    matches: r.matches.map(m => [m[1], m[0]])
+  }))
+];
+
+const keys = ['g','r','s','g7','r7','as','st','two','y','c'];
+const labels = {
+  g:'GOL', r:'RZUT', s:'OBRONA', g7:'7 M – GOL', r7:'7 M – RZUT',
+  as:'ASYSTA', st:'STRATA', two:'2 MIN', y:'ŻÓŁTA KARTKA', c:'CZERWONA KARTKA'
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function getRoster(clubName) {
+  let saved = localStorage.getItem('roster_v3_' + clubName);
+  if (saved) {
+    try {
+      let parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map(p => ({
+          ...p,
+          g:0, r:0, s:0, g7:0, r7:0, as:0, st:0, two:0, y:0, c:0
+        }));
+      }
+    } catch(e) {}
+  }
+  let list = official[clubName];
+  if(!list || !list.length) {
+    list = ['Zawodnik 1','Zawodnik 2','Zawodnik 3','Zawodnik 4','Zawodnik 5','Zawodnik 6','Zawodnik 7','Zawodnik 8','Zawodnik 9','Zawodnik 10'];
+  }
+  return list.map((name, i) => ({
+    n: i + 1,
+    name: name,
+    g:0, r:0, s:0, g7:0, r7:0, as:0, st:0, two:0, y:0, c:0
+  }));
+}
+
+function saveRosterToStorage(clubName, roster) {
+  localStorage.setItem('roster_v3_' + clubName, JSON.stringify(roster));
+}
+
+let t = {
+  A: { club: clubs[0], score: 0, p: getRoster(clubs[0]) },
+  B: { club: clubs[1], score: 0, p: getRoster(clubs[1]) }
+};
+let side = 'A', currentHalf = 'I Połowa', events = [], stack = [];
+
+function init() {
+  const clubOptionsHtml = clubs.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('clubA').innerHTML = clubOptionsHtml;
+  $('clubB').innerHTML = clubOptionsHtml;
+
+  $('roundSelect').innerHTML = schedule.map(r => `<option value="${r.round}">${esc(r.name)}</option>`).join('');
+  
+  let savedMatch = localStorage.getItem('current_match_state_v3');
+  if (savedMatch) {
+    try {
+      let data = JSON.parse(savedMatch);
+      if (data && data.t && data.t.A && data.t.B) {
+        t = data.t;
+        events = data.events || [];
+        side = data.side || 'A';
+        currentHalf = data.currentHalf || 'I Połowa';
+        $('roundSelect').value = data.round || "1";
+        populateMatchesDropdown(parseInt($('roundSelect').value));
+        if(data.match !== undefined && $('matchSelect').options[data.match]) { 
+          $('matchSelect').value = data.match; 
+        }
+        draw();
+        return;
+      }
+    } catch(e) {}
+  }
+  
+  $('roundSelect').value = "10";
+  onRoundChange();
+}
+
+function populateMatchesDropdown(roundNum) {
+  const roundData = schedule.find(r => r.round === roundNum);
+  if (!roundData) return;
+  $('matchSelect').innerHTML = roundData.matches.map((m, idx) => 
+    `<option value="${idx}">${esc(m[0])} vs ${esc(m[1])}</option>`
+  ).join('');
+}
+
+function changeHalf() {
+  currentHalf = $('halfSelect').value;
+  saveMatchLocalSilent();
+}
+
+function adjustTime(mins) {
+  let val = $('clock').value.trim();
+  let parts = val.split(':');
+  let m = 0, s = 0;
+  if (parts.length === 2) {
+    m = parseInt(parts[0]) || 0;
+    s = parseInt(parts[1]) || 0;
+  } else if (parts.length === 1 && parts[0] !== '') {
+    m = parseInt(parts[0]) || 0;
+  }
+  let totalSec = m * 60 + s + mins * 60;
+  if (totalSec < 0) totalSec = 0;
+  let newM = Math.floor(totalSec / 60);
+  let newS = totalSec % 60;
+  $('clock').value = String(newM).padStart(2, '0') + ':' + String(newS).padStart(2, '0');
+  saveMatchLocalSilent();
+}
+
+function onRoundChange() {
+  const roundNum = parseInt($('roundSelect').value);
+  populateMatchesDropdown(roundNum);
+  onMatchChange();
+}
+
+function onMatchChange() {
+  const roundNum = parseInt($('roundSelect').value);
+  const matchIdx = parseInt($('matchSelect').value);
+  const roundData = schedule.find(r => r.round === roundNum);
+  if (!roundData || !roundData.matches[matchIdx]) return;
+
+  const [teamA, teamB] = roundData.matches[matchIdx];
+
+  $('clubA').value = teamA;
+  $('clubB').value = teamB;
+
+  t['A'] = { club: teamA, score: 0, p: getRoster(teamA) };
+  t['B'] = { club: teamB, score: 0, p: getRoster(teamB) };
+
+  events = [];
+  stack = [];
+  side = 'A';
+  draw();
+  saveMatchLocalSilent();
+}
+
+function changeClubManual(x) {
+  let club = $('club'+x).value;
+  if((t[x] && (t[x].score || events.some(e => e.team === x))) && !confirm('Zmiana drużyny wyczyści jej statystyki. Kontynuować?')) {
+    $('club'+x).value = t[x].club;
+    return;
+  }
+  t[x] = { club: club, score: 0, p: getRoster(club) };
+  draw();
+  saveMatchLocalSilent();
+}
+
+function saveState() {
+  stack.push(JSON.stringify({t, events, side, currentHalf}));
+  if(stack.length > 100) stack.shift();
+}
+
+function setSide(x) {
+  side = x;
+  draw();
+}
+
+function act(k) {
+  if(!t[side] || !t[side].p) return;
+  let p = t[side].p.find(p => String(p.n) === $('player').value);
+  if(!p) {
+    alert('Wybierz zawodnika z listy.');
+    return;
+  }
+  saveState();
+  if(k === 'g') { p.g++; p.r++; t[side].score++; }
+  else if(k === 'r') p.r++;
+  else if(k === 's') p.s++;
+  else if(k === 'g7') { p.g7++; p.r7++; t[side].score++; }
+  else if(k === 'r7') p.r7++;
+  else p[k]++;
+
+  events.push({
+    half: currentHalf,
+    time: $('clock').value || '—',
+    team: side,
+    n: p.n,
+    name: p.name,
+    action: labels[k],
+    score: t.A.score + ':' + t.B.score
+  });
+  draw();
+  saveMatchLocalSilent();
+}
+
+function timeout() {
+  saveState();
+  events.push({
+    half: currentHalf,
+    time: $('clock').value || '—',
+    team: side,
+    action: 'TIME-OUT',
+    score: t.A.score + ':' + t.B.score
+  });
+  draw();
+  saveMatchLocalSilent();
+}
+
+function undo() {
+  if(!stack.length) return;
+  let z = JSON.parse(stack.pop());
+  t = z.t;
+  events = z.events;
+  side = z.side;
+  currentHalf = z.currentHalf || 'I Połowa';
+  $('halfSelect').value = currentHalf;
+  draw();
+  saveMatchLocalSilent();
+}
+
+function saveMatchLocalSilent() {
+  let matchData = { t, events, side, currentHalf, round: $('roundSelect').value, match: $('matchSelect').value };
+  localStorage.setItem('current_match_state_v3', JSON.stringify(matchData));
+}
+
+function saveMatchLocal() {
+  if (localStorage.getItem('current_match_state_v3') && !confirm('Znaleziono istniejący zapis meczu w pamięci. Czy chcesz go nadpisać?')) {
+    return;
+  }
+  saveMatchLocalSilent();
+  alert('Stan meczu został pomyślnie nadpisany i zapisany w przeglądarce!');
+}
+
+function loadMatchLocal() {
+  let saved = localStorage.getItem('current_match_state_v3');
+  if(!saved) {
+    alert('Brak zapisanego stanu meczu w przeglądarce.');
+    return;
+  }
+  try {
+    let data = JSON.parse(saved);
+    t = data.t;
+    events = data.events || [];
+    side = data.side || 'A';
+    currentHalf = data.currentHalf || 'I Połowa';
+    if(data.round) { 
+      $('roundSelect').value = data.round; 
+      populateMatchesDropdown(parseInt(data.round));
+    }
+    if(data.match !== undefined && $('matchSelect').options[data.match]) { 
+      $('matchSelect').value = data.match; 
+    }
+    draw();
+    alert('Wczytano zapisany stan meczu!');
+  } catch(e) {
+    alert('Wystąpił błąd podczas wczytywania zapisu.');
+  }
+}
+
+function exportMatchJSON() {
+  saveMatchLocalSilent();
+  let saved = localStorage.getItem('current_match_state_v3');
+  if(!saved) { alert('Brak danych do wyeksportowania.'); return; }
+  
+  let blob = new Blob([saved], { type: 'application/json;charset=utf-8' });
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement('a');
+  a.href = url;
+  a.download = `mecz-${t.A.club.replace(/\s+/g,'_')}-vs-${t.B.club.replace(/\s+/g,'_')}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importMatchJSON(event) {
+  let file = event.target.files[0];
+  if(!file) return;
+  if(localStorage.getItem('current_match_state_v3') && !confirm('Import pliku nadpisze obecnie trwający mecz i jego historię. Czy chcesz kontynuować?')) {
+    event.target.value = '';
+    return;
+  }
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      let content = e.target.result;
+      JSON.parse(content);
+      localStorage.setItem('current_match_state_v3', content);
+      loadMatchLocal();
+      alert('Pomyślnie zaimportowano i nadpisano stan meczu z pliku!');
+    } catch(err) {
+      alert('Wybrany plik nie jest prawidłowym zapisem meczu!');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function getPlayerEff(p) {
+  let goals = (p.g || 0) + (p.g7 || 0);
+  let shots = (p.r || 0) + (p.r7 || 0);
+  if(shots === 0) return 0;
+  return Math.round((goals / shots) * 100);
+}
+
+function total(x) {
+  if(!x || !x.p) return {g:0,r:0,s:0,g7:0,r7:0,as:0,st:0,two:0,y:0,c:0,eff:0};
+  let res = x.p.reduce((a,p) => {
+    keys.forEach(k => a[k] += p[k] || 0);
+    return a;
+  }, {g:0,r:0,s:0,g7:0,r7:0,as:0,st:0,two:0,y:0,c:0});
+  
+  let totalGoals = res.g + res.g7;
+  let totalShots = res.r + res.r7;
+  res.eff = totalShots > 0 ? Math.round((totalGoals / totalShots) * 100) : 0;
+  return res;
+}
+
+function draw() {
+  if(!t.A || !t.B) return;
+  $('scoreA').textContent = t.A.score;
+  $('scoreB').textContent = t.B.score;
+  $('nameA').value = t.A.club;
+  $('nameB').value = t.B.club;
+  $('clubA').value = t.A.club;
+  $('clubB').value = t.B.club;
+
+  $('tabA').textContent = t.A.club;
+  $('tabB').textContent = t.B.club;
+  $('tabA').classList.toggle('active', side === 'A');
+  $('tabB').classList.toggle('active', side === 'B');
+  $('halfSelect').value = currentHalf;
+
+  $('statsTitle').textContent = 'ZAWODNICY – ' + t[side].club;
+
+  let s = $('player'), old = s.value;
+  s.innerHTML = t[side].p.map(p => `<option value="${p.n}">#${p.n} ${esc(p.name)}</option>`).join('');
+  if([...s.options].some(o => o.value === old)) s.value = old;
+
+  $('stats').innerHTML = t[side].p.map(p => {
+    let eff = getPlayerEff(p);
+    return `<div class="player">
+      <span><b>#${p.n}</b> ${esc(p.name)}</span>
+      <span class="muted">G ${p.g + p.g7} · R ${p.r + p.r7} · Skut: <b>${eff}%</b> · O ${p.s} · As ${p.as} · Str ${p.st}</span>
+    </div>`;
+  }).join('');
+
+  let a = total(t.A), b = total(t.B);
+  function box(x, v) {
+    return `<div>
+      <b>${esc(x.club)}</b><br>
+      Gole: ${v.g + v.g7} · Rzuty: ${v.r + v.r7} · <b>Skuteczność: ${v.eff}%</b><br>
+      Obrony: ${v.s} · Asysty: ${v.as} · Straty: ${v.st}<br>
+      2 min: ${v.two} · 🟨 ${v.y} · 🟥 ${v.c}
+    </div>`;
+  }
+  $('summary').innerHTML = box(t.A, a) + box(t.B, b);
+
+  let eventsH2 = events.filter(e => e.half === 'II Połowa');
+  let eventsH1 = events.filter(e => e.half === 'I Połowa' || !e.half);
+
+  let logHtml = '';
+  if (eventsH2.length > 0) {
+    logHtml += `<div class="half-header">II Połowa</div>`;
+    logHtml += eventsH2.slice().reverse().map(e => 
+      `<div>${esc(e.time)} · ${e.team === 'A' ? esc(t.A.club) : esc(t.B.club)} ${e.n ? '#'+e.n+' '+esc(e.name)+' – ' : ''}${esc(e.action)} (${e.score})</div>`
+    ).join('');
+  }
+  if (eventsH1.length > 0 || eventsH2.length === 0) {
+    logHtml += `<div class="half-header">I Połowa</div>`;
+    logHtml += eventsH1.slice().reverse().map(e => 
+      `<div>${esc(e.time)} · ${e.team === 'A' ? esc(t.A.club) : esc(t.B.club)} ${e.n ? '#'+e.n+' '+esc(e.name)+' – ' : ''}${esc(e.action)} (${e.score})</div>`
+    ).join('');
+  }
+  $('log').innerHTML = logHtml || '<div class="muted">Brak zdarzeń</div>';
+}
+
+function editRows(x) {
+  return t[x].p.map((p, i) => 
+    `<div class="editrow" data-side="${x}">
+      <input class="num-input" type="number" min="1" max="99" value="${p.n}" oninput="syncModalSide('${x}')">
+      <input class="nam-input" value="${esc(p.name)}" placeholder="Nazwisko i imię" oninput="syncModalSide('${x}')">
+      <button type="button" class="danger" onclick="removePlayer('${x}', ${i})" title="Usuń zawodnika">✕</button>
+    </div>`
+  ).join('');
+}
+
+function removePlayer(x, i) {
+  syncModalSide(x);
+  if(t[x].p.length <= 1) {
+    alert('Drużyna musi posiadać przynajmniej jednego zawodnika.');
+    return;
+  }
+  t[x].p.splice(i, 1);
+  saveRosterToStorage(t[x].club, t[x].p);
+  $('edit'+x).innerHTML = editRows(x);
+  saveMatchLocalSilent();
+}
+
+function openEdit() {
+  for(let x of ['A','B']) {
+    $('editTitle'+x).textContent = t[x].club;
+    $('edit'+x).innerHTML = editRows(x);
+  }
+  $('modal').classList.add('show');
+}
+
+function addPlayer(x) {
+  syncModalSide(x);
+  t[x].p.push({
+    n: t[x].p.length ? Math.max(...t[x].p.map(p => p.n)) + 1 : 1,
+    name: 'Nowy zawodnik',
+    g:0, r:0, s:0, g7:0, r7:0, as:0, st:0, two:0, y:0, c:0
+  });
+  saveRosterToStorage(t[x].club, t[x].p);
+  $('edit'+x).innerHTML = editRows(x);
+  saveMatchLocalSilent();
+}
+
+function syncModalSide(x) {
+  let container = $('edit' + x);
+  if (!container) return;
+  let rows = container.querySelectorAll('.editrow');
+  
+  let newPlayers = [];
+  rows.forEach((row, i) => {
+    let numInput = row.querySelector('.num-input');
+    let namInput = row.querySelector('.nam-input');
+    if (!numInput || !namInput) return;
+
+    let numVal = parseInt(numInput.value);
+    if (isNaN(numVal)) numVal = i + 1;
+    let nameVal = namInput.value.trim();
+    if (!nameVal) nameVal = 'Zawodnik ' + (i + 1);
+    
+    let existing = (t[x].p && t[x].p[i]) ? t[x].p[i] : {};
+
+    newPlayers.push({
+      n: numVal,
+      name: nameVal,
+      g: existing.g || 0,
+      r: existing.r || 0,
+      s: existing.s || 0,
+      g7: existing.g7 || 0,
+      r7: existing.r7 || 0,
+      as: existing.as || 0,
+      st: existing.st || 0,
+      two: existing.two || 0,
+      y: existing.y || 0,
+      c: existing.c || 0
+    });
+  });
+  if (newPlayers.length > 0) {
+    t[x].p = newPlayers;
+    saveRosterToStorage(t[x].club, t[x].p);
+    saveMatchLocalSilent();
+  }
+}
+
+function closeEdit() {
+  syncModalSide('A');
+  syncModalSide('B');
+  draw();
+  $('modal').classList.remove('show');
+}
+
+function exportUpdatedHtml() {
+  syncModalSide('A');
+  syncModalSide('B');
+
+  let currentOfficial = {};
+  clubs.forEach(club => {
+    let roster = getRoster(club);
+    currentOfficial[club] = roster.map(p => p.name);
+  });
+
+  let officialCode = "const official = {\n" + clubs.map(club => {
+    let names = currentOfficial[club].map(n => `'${n.replace(/'/g, "\\'")}'`).join(',');
+    return `  '${club}': [${names}]`;
+  }).join(',\n') + "\n};";
+
+  let html = document.documentElement.outerHTML;
+  html = html.replace(/const official = \{[\s\S]*?\};/, officialCode);
+
+  if (!html.toLowerCase().startsWith('<!doctype')) {
+    html = '<!doctype html>\n' + html;
+  }
+
+  let blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement('a');
+  a.href = url;
+  a.download = 'statystyki-pilka-reczna-zprp-2026-27.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  alert('Plik HTML został pomyślnie zaktualizowany i pobrany!');
+}
+
+function shareText() {
+  let a = total(t.A), b = total(t.B);
+  let s = `STATYSTYKA MECZU PIŁKI RĘCZNEJ · I LIGA MĘŻCZYZN GRUPA B · 2026/2027\n`;
+  s += `${t.A.club} ${t.A.score} : ${t.B.score} ${t.B.club} (Skuteczność: ${a.eff}% - ${b.eff}%)\n\n`;
+
+  for(let x of ['A','B']) {
+    s += t[x].club + '\n';
+    t[x].p.filter(p => keys.some(k => p[k])).forEach(p => {
+      s += `#${p.n} ${p.name}: G ${p.g + p.g7}, R ${p.r + p.r7}, Skut ${getPlayerEff(p)}%, A ${p.as}, S ${p.st}, 2m ${p.two}\n`;
+    });
+    s += '\n';
+  }
+
+  s += 'PRZEBIEG MECZU:\n';
+  ['II Połowa', 'I Połowa'].forEach(halfName => {
+    let halfEvents = events.filter(e => e.half === halfName || (halfName === 'I Połowa' && !e.half));
+    if (halfEvents.length > 0) {
+      s += `--- ${halfName} ---\n`;
+      s += halfEvents.map(e => `${e.time} ${e.team === 'A' ? t.A.club : t.B.club} ${e.n ? '#'+e.n+' '+e.name+' – ' : ''}${e.action} (${e.score})`).join('\n') + '\n';
+    }
+  });
+
+  return s;
+}
+
+async function share() {
+  let text = shareText();
+  try {
+    if(navigator.share) {
+      await navigator.share({ title: 'Statystyka meczu piłki ręcznej', text });
+    } else if(navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+      alert('Statystyki zostały skopiowane do schowka!');
+    } else {
+      prompt('Skopiuj tekst statystyk:', text);
+    }
+  } catch(e) {
+    if(e.name !== 'AbortError') prompt('Skopiuj tekst statystyk:', text);
+  }
+}
+
+function resetGame() {
+  if(!confirm('Czy na pewno chcesz wyczyścić wynik i zdarzenia?')) return;
+  for(let x of ['A','B']) {
+    t[x].score = 0;
+    t[x].p.forEach(p => keys.forEach(k => p[k] = 0));
+  }
+  events = [];
+  stack = [];
+  currentHalf = 'I Połowa';
+  localStorage.removeItem('current_match_state_v3');
+  draw();
+}
+
+if (typeof window.addEventListener === 'function') {
+  window.addEventListener('DOMContentLoaded', () => {
+    if ($('modal')) $('modal').classList.remove('show');
+  });
+}
+init();
+</script>
+
+
+</body></html>
